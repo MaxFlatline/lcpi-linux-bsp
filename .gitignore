@@ -1,0 +1,6 @@
+/output/
+/dl/
+
+# Vim temporary files
+*.swp
+*.swo
