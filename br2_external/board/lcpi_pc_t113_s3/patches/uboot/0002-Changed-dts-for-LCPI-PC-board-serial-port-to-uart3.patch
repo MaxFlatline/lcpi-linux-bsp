@@ -1,0 +1,42 @@
+From abb5568291e4244235a64e86c4c7c0834b12f367 Mon Sep 17 00:00:00 2001
+From: MaxHodnenko <maxflatline@yandex-team.ru>
+Date: Fri, 11 Dec 2026 14:07:36 +0300
+Subject: [PATCH 2/5] Changed dts for LCPI PC board - serial port to uart3
+
+---
+ dts/upstream/src/arm/allwinner/sunxi-lcpi-pc.dtsi | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/dts/upstream/src/arm/allwinner/sunxi-lcpi-pc.dtsi b/dts/upstream/src/arm/allwinner/sunxi-lcpi-pc.dtsi
+index 8e5e7899f06..fbf7e370269 100755
+--- a/dts/upstream/src/arm/allwinner/sunxi-lcpi-pc.dtsi
++++ b/dts/upstream/src/arm/allwinner/sunxi-lcpi-pc.dtsi
+@@ -10,11 +10,11 @@
+ 
+ / {
+ 	aliases {
+-		serial1 = &uart1;
++		serial3 = &uart3;
+ 	};
+ 
+ 	chosen {
+-		stdout-path = "serial1:115200n8";
++		stdout-path = "serial3:115200n8";
+ 	};
+ 
+ 	rtc_ext_crystal: ext-osc32k {
+@@ -170,9 +170,9 @@
+ };
+ 
+ /* --- Debug Serial Console Port --- */
+-&uart1 {
++&uart3 {
+ 	pinctrl-names = "default";
+-	pinctrl-0 = <&uart1_pg6_pins>;
++	pinctrl-0 = <&uart3_pb_pins>;
+ 	status = "okay";
+ };
+ 
+-- 
+2.39.5
+

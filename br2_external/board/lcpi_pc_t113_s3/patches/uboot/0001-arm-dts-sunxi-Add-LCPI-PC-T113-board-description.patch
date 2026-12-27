@@ -1,0 +1,220 @@
+From 8a5e31a6c43441386f7225a82b3cde196fbbde62 Mon Sep 17 00:00:00 2001
+From: MaxHodnenko <maxflatline@yandex-team.ru>
+Date: Fri, 11 Dec 2026 13:48:43 +0300
+Subject: [PATCH 1/5] arm: dts: sunxi: Add LCPI PC T113 board description
+
+---
+ .../src/arm/allwinner/sun8i-t113s-lcpi-pc.dts |  15 ++
+ .../src/arm/allwinner/sunxi-lcpi-pc.dtsi      | 178 ++++++++++++++++++
+ 2 files changed, 193 insertions(+)
+ create mode 100755 dts/upstream/src/arm/allwinner/sun8i-t113s-lcpi-pc.dts
+ create mode 100755 dts/upstream/src/arm/allwinner/sunxi-lcpi-pc.dtsi
+
+diff --git a/dts/upstream/src/arm/allwinner/sun8i-t113s-lcpi-pc.dts b/dts/upstream/src/arm/allwinner/sun8i-t113s-lcpi-pc.dts
+new file mode 100755
+index 00000000000..5640973cc14
+--- /dev/null
++++ b/dts/upstream/src/arm/allwinner/sun8i-t113s-lcpi-pc.dts
+@@ -0,0 +1,15 @@
++// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
++/*
++ * Devicetree for LCPI PC board based on Allwinner T113-S3
++ */
++
++/dts-v1/;
++
++#include "sun8i-t113s.dtsi"
++#include "sunxi-lcpi-pc.dtsi"
++
++/{
++	model = "LCPI PC T113 Board";
++	compatible = "lcpi,lcpi-pc-t113", "allwinner,sun8i-t113";
++};
++
+diff --git a/dts/upstream/src/arm/allwinner/sunxi-lcpi-pc.dtsi b/dts/upstream/src/arm/allwinner/sunxi-lcpi-pc.dtsi
+new file mode 100755
+index 00000000000..8e5e7899f06
+--- /dev/null
++++ b/dts/upstream/src/arm/allwinner/sunxi-lcpi-pc.dtsi
+@@ -0,0 +1,178 @@
++// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
++// Copyright (C) 2026 MaxFlatline.
++
++/*
++ * Common peripherals and configurations for LCPI PC F13/T113/D1S boards.
++ */
++
++#include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/leds/common.h>
++
++/ {
++	aliases {
++		serial1 = &uart1;
++	};
++
++	chosen {
++		stdout-path = "serial1:115200n8";
++	};
++
++	rtc_ext_crystal: ext-osc32k {
++		#clock-cells = <0>;
++		compatible = "fixed-clock";
++		clock-frequency = <32768>;
++		clock-output-names = "ext-osc32k";
++	};
++
++	leds {
++		compatible = "gpio-leds";
++
++		led-0 {
++			/* color = <LED_COLOR_ID_BLUE>; */
++			function = LED_FUNCTION_HEARTBEAT;
++			gpios = <&pio 3 22 GPIO_ACTIVE_LOW>; /* PD22 */
++		};
++	};
++
++	/* board wide 5V supply directly from the USB-C socket */
++	reg_vcc5v: regulator-5v {
++		compatible = "regulator-fixed";
++		regulator-name = "vcc-5v";
++		regulator-min-microvolt = <5000000>;
++		regulator-max-microvolt = <5000000>;
++		regulator-always-on;
++	};
++
++	/* SY8008 DC/DC regulator on the board */
++	reg_3v3: regulator-3v3 {
++		compatible = "regulator-fixed";
++		regulator-name = "vcc-3v3";
++		regulator-min-microvolt = <3300000>;
++		regulator-max-microvolt = <3300000>;
++		vin-supply = <&reg_vcc5v>;
++	};
++
++	/* SY8008 DC/DC regulator on the board, also supplying VDD-SYS */
++	reg_vcc_core: regulator-core {
++		compatible = "regulator-fixed";
++		regulator-name = "vcc-core";
++		regulator-min-microvolt = <880000>;
++		regulator-max-microvolt = <880000>;
++		vin-supply = <&reg_vcc5v>;
++	};
++
++	/* XC6206 LDO on the board (AVDD 2.8V) */
++	reg_avdd2v8: regulator-avdd {
++		compatible = "regulator-fixed";
++		regulator-name = "avdd2v8";
++		regulator-min-microvolt = <2800000>;
++		regulator-max-microvolt = <2800000>;
++		vin-supply = <&reg_3v3>;
++	};
++
++	/* XC6206 LDO on the board (DVP DVDD 1.2V) */
++	reg_dvp_dvdd: regulator-dvdd {
++		compatible = "regulator-fixed";
++		regulator-name = "dvp-dvdd";
++		regulator-min-microvolt = <1200000>;
++		regulator-max-microvolt = <1200000>;
++		vin-supply = <&reg_3v3>;
++	};
++
++	/* TL8189FQB2 SDIO Wi-Fi module reset */
++	wifi_pwrseq: wifi-pwrseq {
++		compatible = "mmc-pwrseq-simple";
++		reset-gpios = <&pio 6 12 GPIO_ACTIVE_HIGH>; /* PG12 */
++	};
++};
++
++&dcxo {
++	clock-frequency = <24000000>;
++};
++
++&rtc {
++	clocks = <&rtc_ext_crystal>;
++	status = "disabled";
++};
++
++/* --- USB Physical Layer (Common) --- */
++/* The USB-C socket has its CC pins pulled to GND, so is hardwired as a UFP. */
++&usbphy {
++	/* usb0_vbus-supply is uncontrolled, USB0 OTG is a fixed input  */
++	usb1_vbus-supply = <&reg_vcc5v>;
++	status = "okay";
++};
++
++/* --- USB0 (OTG) Port Config --- */
++&usb_otg {
++	dr_mode = "peripheral";
++	status = "okay";
++};
++
++/* --- USB1 (HOST) Port Config --- */
++&ehci1 {
++	status = "okay";
++};
++
++&ohci1 {
++	status = "okay";
++};
++
++/* --- MicroSD Card Slot --- */
++&mmc0 {
++	pinctrl-0 = <&mmc0_pins>;
++	pinctrl-names = "default";
++	vmmc-supply = <&reg_3v3>;
++	cd-gpios = <&pio 5 6 GPIO_ACTIVE_HIGH>;
++	disable-wp;
++	bus-width = <4>;
++	status = "okay";
++};
++
++/* --- SDIO Wi-Fi Module (TL8189FQB2) --- */
++&mmc1 {
++	pinctrl-0 = <&mmc1_pins>;
++	pinctrl-names = "default";
++	vmmc-supply = <&reg_3v3>;
++	non-removable;
++	bus-width = <4>;
++	mmc-pwrseq = <&wifi_pwrseq>;
++	status = "okay";
++};
++
++/* --- SPI NOR FLASH (Unpopulated by default) --- */
++&spi0 {
++	pinctrl-0= <&spi0_pins>;
++	pinctrl-names = "default";
++	status = "disabled"; /* Enable when FLASH added */
++
++	flash@0 {
++		compatible = "jedec,spi-nor";
++		reg = <0>;
++		spi-max-frequency = <50000000>;
++	};
++};
++
++/* --- Processor Pin Controller --- */
++&pio {
++	vcc-pb-supply = <&reg_3v3>;
++	vcc-pd-supply = <&reg_3v3>;
++	vcc-pe-supply = <&reg_avdd2v8>; /* Can be rerouted to reg_3v3 with R49 soldered and R47 desoldered */
++	vcc-pf-supply = <&reg_3v3>;
++	vcc-pg-supply = <&reg_3v3>;
++	
++	uart0_pe_pins: uart0-pe-pins {
++		pins = "PE2", "PE3";
++		function = "uart0";
++		drive-strength = <10>;
++		bias-pull-up;
++	};
++};
++
++/* --- Debug Serial Console Port --- */
++&uart1 {
++	pinctrl-names = "default";
++	pinctrl-0 = <&uart1_pg6_pins>;
++	status = "okay";
++};
++
+-- 
+2.39.5
+

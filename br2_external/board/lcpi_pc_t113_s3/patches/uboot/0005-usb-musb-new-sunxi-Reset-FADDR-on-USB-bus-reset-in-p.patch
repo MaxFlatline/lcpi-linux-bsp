@@ -1,0 +1,39 @@
+From 619c4040219b41bed5629b801471b8ad02786416 Mon Sep 17 00:00:00 2001
+From: MaxFlatline <x009x@yandex.ru>
+Date: Sat, 19 Dec 2026 21:48:48 +0300
+Subject: [PATCH 5/5] usb: musb-new: sunxi: Reset FADDR on USB bus reset in
+ peripheral mode
+
+The sunxi MUSB driver resets FADDR when enabling the controller.
+However, subsequent gadget connections may occur without calling
+sunxi_musb_enabe() again.
+
+Reset FADDR and select EP0 on USB bus reset in peripheral mode,
+following the corresponding linux driver implementation.
+---
+ drivers/usb/musb-new/sunxi.c | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/usb/musb-new/sunxi.c b/drivers/usb/musb-new/sunxi.c
+index 0747f025f2a..0eacf1b63a2 100644
+--- a/drivers/usb/musb-new/sunxi.c
++++ b/drivers/usb/musb-new/sunxi.c
+@@ -204,8 +204,14 @@ static irqreturn_t sunxi_musb_interrupt(int irq, void *__hci)
+ 	/* read and flush interrupts */
+ 	musb->int_usb = musb_readb(musb->mregs, MUSB_INTRUSB);
+ 	last_int_usb = musb->int_usb;
+-	if (musb->int_usb)
++	if (musb->int_usb) {
+ 		musb_writeb(musb->mregs, MUSB_INTRUSB, musb->int_usb);
++		if ((musb->int_usb & MUSB_INTR_RESET) && !is_host_active(musb)) {
++			musb_ep_select(musb->mregs, 0);
++			musb_writeb(musb->mregs, MUSB_FADDR, 0);
++		}
++	}
++
+ 	musb->int_tx = musb_readw(musb->mregs, MUSB_INTRTX);
+ 	if (musb->int_tx)
+ 		musb_writew(musb->mregs, MUSB_INTRTX, musb->int_tx);
+-- 
+2.39.5
+

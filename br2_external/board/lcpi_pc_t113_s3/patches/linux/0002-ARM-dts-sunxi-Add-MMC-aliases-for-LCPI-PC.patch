@@ -1,0 +1,25 @@
+From e8a679191890cc9e04c0506bb05573a6c159cf9c Mon Sep 17 00:00:00 2001
+From: MaxHodnenko <maxflatline@yandex-team.ru>
+Date: Fri, 11 Dec 2026 16:38:49 +0300
+Subject: [PATCH 2/3] ARM: dts: sunxi: Add MMC aliases for LCPI PC
+
+---
+ arch/arm/boot/dts/allwinner/sunxi-lcpi-pc.dtsi | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/arch/arm/boot/dts/allwinner/sunxi-lcpi-pc.dtsi b/arch/arm/boot/dts/allwinner/sunxi-lcpi-pc.dtsi
+index 8f093f7408b9..8c18dc49750c 100755
+--- a/arch/arm/boot/dts/allwinner/sunxi-lcpi-pc.dtsi
++++ b/arch/arm/boot/dts/allwinner/sunxi-lcpi-pc.dtsi
+@@ -10,6 +10,8 @@
+ 
+ / {
+ 	aliases {
++		mmc0 = &mmc0;
++		mmc1 = &mmc1;
+ 		serial3 = &uart3;
+ 	};
+ 
+-- 
+2.39.5
+
